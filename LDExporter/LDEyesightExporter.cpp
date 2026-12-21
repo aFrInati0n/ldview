@@ -207,6 +207,7 @@ void LDEyesightExporter::loadSettings(void)
 	m_environmentBrightness = longForKey("EnvironmentBrightness", 100);
 	m_modelLights = longForKey("ModelLights", 100);
 	m_lightBeams = longForKey("LightBeams", 0);
+	m_ldviewLight = longForKey("LDViewLight", 0);
 	m_device = longForKey("Device", 0);
 	char *extraArguments = stringForKey("ExtraArguments", "");
 	m_extraArguments = extraArguments != NULL ? extraArguments : "";
@@ -229,6 +230,10 @@ void LDEyesightExporter::loadSettings(void)
 	if (m_modelLights < 0)
 	{
 		m_modelLights = 0;
+	}
+	if (m_ldviewLight < 0)
+	{
+		m_ldviewLight = 0;
 	}
 	if (m_lightBeams < 0 || m_lightBeams > 50)
 	{
@@ -343,6 +348,9 @@ void LDEyesightExporter::initSettings(void) const
 	addSetting(pGroup, ls(_UC("EyesightLightBeams")), m_lightBeams,
 		udKey("LightBeams").c_str(), 0L, 50L);
 	m_settings.back().setTooltip("EyesightLightBeamsTT");
+	addSetting(pGroup, ls(_UC("EyesightLDViewLight")), m_ldviewLight,
+		udKey("LDViewLight").c_str(), 0L, 1000L);
+	m_settings.back().setTooltip("EyesightLDViewLightTT");
 	addSetting(pGroup, LDExporterSetting(ls(_UC("EyesightGroundShadow")),
 		m_groundShadow, udKey("GroundShadow").c_str()));
 	addSetting(pGroup, ls(_UC("EyesightStudLogo")), m_studLogo,
@@ -407,6 +415,50 @@ std::string LDEyesightExporter::getCameraOption(
 	}
 	text += " FOV " + numberString(fov);
 	text += " NAME LDView";
+	return text;
+}
+
+// LDView's light as a sun for --ldraw-sun: the light vector points from the
+// model towards the light in view coordinates (x right, y up, z towards the
+// viewer); the sun's DIRECTION is the way the light travels, in LDraw
+// coordinates. 100% is eyesight-ng's default sun strength, 2.
+std::string LDEyesightExporter::getSunOption(void) const
+{
+	double location[3];
+	double lookAt[3];
+	double up[3];
+	double forward[3];
+	double right[3];
+	double direction[3];
+
+	getCameraVectors(location, lookAt, up);
+	for (int i = 0; i < 3; i++)
+	{
+		forward[i] = lookAt[i] - location[i];
+	}
+	TCVector::doubleNormalize(forward);
+	// LDraw coordinates are right-handed: right = forward x up.
+	right[0] = forward[1] * up[2] - forward[2] * up[1];
+	right[1] = forward[2] * up[0] - forward[0] * up[2];
+	right[2] = forward[0] * up[1] - forward[1] * up[0];
+	TCVector::doubleNormalize(right);
+	for (int i = 0; i < 3; i++)
+	{
+		// Towards the light: x right + y up + z back (towards the camera).
+		double towardsLight = m_lightVector[0] * right[i] +
+			m_lightVector[1] * up[i] - m_lightVector[2] * forward[i];
+
+		direction[i] = -towardsLight;
+	}
+	TCVector::doubleNormalize(direction);
+	std::string text = "DIRECTION";
+
+	for (int i = 0; i < 3; i++)
+	{
+		text += " " + numberString(direction[i]);
+	}
+	text += " STRENGTH " + numberString(2.0 * m_ldviewLight / 100.0);
+	text += " NAME LDView light";
 	return text;
 }
 
@@ -575,6 +627,12 @@ bool LDEyesightExporter::buildArguments(
 		arguments.push_back("false");
 		arguments.push_back("--ldraw-haze");
 		arguments.push_back(numberString(m_lightBeams / 100.0));
+	}
+	if (m_ldviewLight > 0)
+	{
+		// LDView's light as an extra sun (needs eyesight-ng with --ldraw-sun).
+		arguments.push_back("--ldraw-sun");
+		arguments.push_back(getSunOption());
 	}
 	if (m_background == BackgroundTransparent)
 	{

@@ -38,6 +38,9 @@ public:
 	virtual void setFov(TCFloat value) { m_fov = value; }
 	virtual void setXPan(TCFloat value) { m_xPan = value; }
 	virtual void setYPan(TCFloat value) { m_yPan = value; }
+	// The direction towards LDView's light, in view coordinates (x right, y
+	// up, z towards the viewer), as LDrawModelViewer::getLightVector.
+	virtual void setLightVector(const TCVector &value) { m_lightVector = value; }
 	virtual void setAppName(const char *value) { m_appName = value; }
 	virtual void setAppVersion(const char *value) { m_appVersion = value; }
 	virtual void setAppUrl(const char *value) { m_appUrl = value; }
@@ -62,6 +65,7 @@ protected:
 	TCVector m_boundingMin;
 	TCVector m_boundingMax;
 	TCVector m_center;
+	TCVector m_lightVector;
 	TCFloat m_radius;
 	TCFloat m_backgroundR;
 	TCFloat m_backgroundG;

@@ -26,6 +26,7 @@ protected:
 	// NOTE: loadSettings is NOT virtual: it's called from the constructor.
 	void loadSettings(void);
 	std::string findExecutable(void) const;
+	std::string getSunOption(void) const;
 	void getImageSize(long &width, long &height) const;
 	bool buildArguments(LDLModel *pTopModel,
 		std::vector<std::string> &arguments);
@@ -45,6 +46,7 @@ protected:
 	long m_environmentBrightness;
 	long m_modelLights;
 	long m_lightBeams;
+	long m_ldviewLight;
 	long m_device;
 	std::string m_extraArguments;
 	bool m_openImage;

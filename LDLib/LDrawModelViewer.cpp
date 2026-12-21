@@ -5133,6 +5133,7 @@ int LDrawModelViewer::exportCurModel(
 				exporter->setFov(fov);
 				exporter->setXPan(xPan);
 				exporter->setYPan(yPan);
+				exporter->setLightVector(lightVector);
 				exporter->setAppUrl("https://tcobbs.github.io/ldview/");
 				exporter->setAppName("LDView");
 				if (!sm_appVersion.empty())
