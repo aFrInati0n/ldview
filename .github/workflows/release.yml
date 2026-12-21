@@ -52,7 +52,7 @@ jobs:
           fi
         elif [[ "${{ github.event_name }}" = "push" ]]; then
           if ( ! echo ${{ steps.tag.outputs.tag }} | grep -q -E 'v[0-9]{4}-[0-9]{2}-[0-9]{2}\.[0-9]{6}' ) ; then
-            gh release create --draft "${{ steps.tag.outputs.tag }}" --title "LDView $ver"
+            gh release create --draft --prerelease "${{ steps.tag.outputs.tag }}" --title "LDView $ver (UNOFFICIAL build with eyesight-ng export)" --notes-file UNOFFICIAL-BUILD.md
           fi
         fi
   build-windows-32bit:
